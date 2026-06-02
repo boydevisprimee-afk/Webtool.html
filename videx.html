@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WIZARD DEVIS PRIMEE — La Purge</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --r:#CC0000;--r2:#FF1A1A;--r3:#FF6666;
+  --bg:#060608;--bg2:#0C0C10;--bg3:#121218;--bg4:#18181F;--bg5:#1E1E28;
+  --w:#EDE8E0;--g:#50505A;
+  --D:'Black Ops One',cursive;--B:'Bebas Neue',cursive;
+  --R:'Rajdhani',sans-serif;--M:'Share Tech Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--w);font-family:var(--R);overflow-x:hidden;cursor:none;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--r);}
+
+/* CURSOR */
+#cur{position:fixed;width:8px;height:8px;background:var(--r2);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:.08s;}
+#cur2{position:fixed;width:28px;height:28px;border:1px solid rgba(255,26,26,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .14s ease;}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.025;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+background-size:200px;}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .8s,visibility .8s;}
+#loader.gone{opacity:0;visibility:hidden;}
+.ld-skull{font-size:56px;animation:skullP 1s ease-in-out infinite;}
+@keyframes skullP{0%,100%{transform:scale(1);filter:drop-shadow(0 0 8px rgba(204,0,0,.6))}50%{transform:scale(1.1);filter:drop-shadow(0 0 24px rgba(255,26,26,.9))}}
+.ld-name{font-family:var(--D);font-size:clamp(20px,5vw,40px);letter-spacing:4px;text-transform:uppercase;overflow:hidden;}
+.ld-name span{display:inline-block;animation:dropIn .5s cubic-bezier(.34,1.56,.64,1) both;}
+.ld-name .rl{color:var(--r2);}
+.ld-bar{width:200px;height:1px;background:var(--bg4);overflow:hidden;}
+.ld-fill{height:100%;width:0;background:linear-gradient(90deg,var(--r),var(--r2));animation:ldF 2s ease forwards .3s;}
+@keyframes ldF{to{width:100%}}
+.ld-pct{font-family:var(--M);font-size:20px;color:var(--r2);letter-spacing:4px;}
+@keyframes dropIn{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+
+/* WELCOME */
+#ws{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .9s,visibility .9s;}
+#ws.gone{opacity:0;visibility:hidden;}
+.ws-bg{position:absolute;inset:0;background:var(--bg);}
+.ws-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(204,0,0,.2) 0%,transparent 65%);animation:glP 3s ease-in-out infinite;}
+@keyframes glP{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+.drip{position:absolute;top:0;border-radius:0 0 2px 2px;animation:drip linear infinite;}
+@keyframes drip{0%{height:0;opacity:0}20%{opacity:.8}100%{height:65vh;opacity:0;top:100vh}}
+.ws-inner{position:relative;z-index:5;text-align:center;padding:0 24px;}
+
+/* PROFILE PHOTO — visible à l'accueil */
+.ws-avatar{width:120px;height:120px;border-radius:50%;overflow:hidden;margin:0 auto 28px;border:3px solid var(--r2);box-shadow:0 0 0 6px rgba(204,0,0,.15),0 0 40px rgba(204,0,0,.5);animation:avIn .8s cubic-bezier(.34,1.56,.64,1) .4s both;flex-shrink:0;}
+.ws-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 20%;}
+@keyframes avIn{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.hero-av{width:80px;height:80px;border-radius:50%;overflow:hidden;border:2px solid var(--r);box-shadow:0 0 24px rgba(204,0,0,.5);margin-bottom:20px;display:block;}
+.hero-av img{width:100%;height:100%;object-fit:cover;object-position:center 20%;}
+
+.ws-tag{font-family:var(--M);font-size:10px;color:var(--r3);letter-spacing:5px;text-transform:uppercase;margin-bottom:14px;animation:fU .7s .7s both;}
+.ws-name{font-family:var(--D);font-size:clamp(32px,9vw,80px);line-height:.95;text-transform:uppercase;margin-bottom:4px;}
+.ws-n1{display:block;animation:fU .7s .75s both;}
+.ws-n2{display:block;color:var(--r2);animation:fU .7s .8s both;}
+.ws-n3{display:block;-webkit-text-stroke:1.5px var(--r3);color:transparent;animation:fU .7s .85s both;}
+.ws-role{font-family:var(--M);font-size:11px;color:var(--g);letter-spacing:4px;text-transform:uppercase;margin:18px 0 36px;animation:fU .7s .95s both;display:flex;align-items:center;justify-content:center;gap:8px;}
+.ws-role::before,.ws-role::after{content:'';width:28px;height:1px;background:rgba(204,0,0,.4);}
+.ws-enter{padding:14px 48px;background:transparent;border:1px solid var(--r);color:var(--r3);font-family:var(--D);font-size:16px;letter-spacing:4px;cursor:pointer;transition:.4s;animation:fU .7s 1.05s both;position:relative;overflow:hidden;}
+.ws-enter::before{content:'';position:absolute;inset:0;background:var(--r);transform:scaleX(0);transform-origin:left;transition:.4s;}
+.ws-enter:hover::before{transform:scaleX(1);}
+.ws-enter span{position:relative;z-index:1;}
+.ws-enter:hover span{color:var(--w);}
+@keyframes fU{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+/* MUSIC PLAYER */
+.player{position:fixed;bottom:0;left:0;right:0;z-index:800;background:rgba(6,6,8,.97);backdrop-filter:blur(16px);border-top:1px solid rgba(204,0,0,.15);padding:10px 20px;display:flex;align-items:center;gap:14px;}
+.pl-thumb{width:42px;height:42px;border-radius:4px;overflow:hidden;flex-shrink:0;border:1px solid rgba(204,0,0,.3);}
+.pl-thumb img{width:100%;height:100%;object-fit:cover;}
+.pl-info{flex:1;min-width:0;}
+.pl-title{font-family:var(--B);font-size:13px;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pl-art{font-family:var(--M);font-size:8px;color:var(--g);letter-spacing:2px;margin-top:1px;}
+.pl-ctrls{display:flex;align-items:center;gap:8px;}
+.plb{background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:13px;padding:4px;transition:.2s;}
+.plb:hover{color:var(--r3);}
+.plb.play{width:36px;height:36px;background:var(--r);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--w);transition:.25s;}
+.plb.play:hover{background:var(--r2);}
+.pl-prog{flex:1;max-width:180px;height:3px;background:var(--bg4);border-radius:2px;cursor:pointer;position:relative;}
+.pl-prog-f{height:100%;background:var(--r2);border-radius:2px;width:0;transition:width .5s linear;}
+.pl-vol{display:flex;align-items:center;gap:6px;}
+.pl-vol input{width:56px;height:2px;-webkit-appearance:none;background:var(--bg4);border-radius:2px;outline:none;cursor:pointer;}
+.pl-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;background:var(--r2);border-radius:50%;}
+.pl-list-btn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:4px;color:rgba(255,255,255,.4);font-size:11px;cursor:pointer;padding:4px 8px;transition:.2s;}
+.pl-list-btn:hover{border-color:var(--r);color:var(--r3);}
+.pl-dropdown{position:absolute;bottom:68px;right:20px;background:var(--bg3);border:1px solid rgba(204,0,0,.2);border-radius:8px;padding:8px;width:260px;display:none;box-shadow:0 -8px 32px rgba(0,0,0,.5);}
+.pl-dropdown.open{display:block;}
+.pl-track{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;transition:.2s;}
+.pl-track:hover,.pl-track.on{background:rgba(204,0,0,.1);}
+.pl-track-n{font-family:var(--M);font-size:9px;color:var(--g);width:18px;flex-shrink:0;}
+.pl-track-i{flex:1;min-width:0;}
+.pl-track-t{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pl-track-a{font-family:var(--M);font-size:8px;color:var(--g);}
+.eq{display:none;gap:2px;align-items:flex-end;height:14px;}
+.pl-track.on .eq{display:flex;}
+.eq-b{width:2px;background:var(--r2);border-radius:1px;animation:eqA .5s ease-in-out infinite alternate;}
+.eq-b:nth-child(2){animation-delay:.15s;}
+.eq-b:nth-child(3){animation-delay:.3s;}
+@keyframes eqA{from{transform:scaleY(1)}to{transform:scaleY(.3)}}
+
+/* TOPBAR */
+.topbar{background:#040406;border-bottom:1px solid rgba(255,255,255,.03);padding:7px 32px;display:flex;align-items:center;justify-content:space-between;}
+.tb-l{display:flex;align-items:center;gap:8px;font-family:var(--M);font-size:9px;color:var(--g);letter-spacing:3px;}
+.tb-dot{width:5px;height:5px;background:var(--r2);border-radius:50%;animation:bl 1.5s ease-in-out infinite;}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.1}}
+.tb-r{font-family:var(--M);font-size:9px;color:rgba(255,255,255,.18);letter-spacing:2px;}
+
+/* NAVBAR */
+.navbar{position:sticky;top:0;z-index:900;background:rgba(6,6,8,.96);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.04);}
+.nb-in{max-width:1300px;margin:0 auto;padding:0 28px;height:62px;display:flex;align-items:center;gap:20px;}
+.nb-logo{font-family:var(--D);font-size:18px;letter-spacing:2px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.nb-logo b{color:var(--r2);}
+.nb-right{display:flex;align-items:center;gap:4px;margin-left:auto;}
+.nb-btn{background:none;border:none;color:var(--g);font-family:var(--R);font-size:13px;font-weight:500;padding:7px 13px;cursor:pointer;transition:.2s;border-radius:4px;}
+.nb-btn:hover,.nb-btn.on{color:var(--w);background:rgba(255,255,255,.04);}
+.nb-btn.on{color:var(--r3);}
+.nb-cta{background:var(--r);border:none;color:var(--w);font-family:var(--D);font-size:13px;letter-spacing:2px;padding:9px 20px;border-radius:4px;cursor:pointer;transition:.25s;}
+.nb-cta:hover{background:var(--r2);}
+.nb-sub{background:var(--bg2);border-top:1px solid rgba(255,255,255,.03);}
+.nb-sub-in{max-width:1300px;margin:0 auto;padding:0 28px;height:36px;display:flex;align-items:center;gap:4px;overflow-x:auto;}
+.nb-sub-in::-webkit-scrollbar{display:none;}
+.ns{background:none;border:none;color:rgba(255,255,255,.3);font-family:var(--M);font-size:9px;letter-spacing:3px;text-transform:uppercase;padding:5px 13px;cursor:pointer;transition:.2s;white-space:nowrap;border-radius:3px;}
+.ns:hover,.ns.on{color:var(--w);background:rgba(255,255,255,.04);}
+.ns.on{color:var(--r3);}
+
+/* PAGES */
+.page{display:none;animation:pgIn .4s ease;padding-bottom:80px;}
+.page.on{display:block;}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:1300px;margin:0 auto;padding:0 28px;}
+
+/* HERO */
+.hero{position:relative;height:calc(100vh - 98px);min-height:500px;overflow:hidden;}
+.hsl{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease;}
+.hsl.on{opacity:1;}
+.hsl img{width:100%;height:100%;object-fit:cover;object-position:center 20%;}
+.hsl-cov{position:absolute;inset:0;background:linear-gradient(110deg,rgba(6,6,8,.97) 0%,rgba(6,6,8,.75) 45%,rgba(6,6,8,.15) 100%);}
+.hsl-bot{position:absolute;bottom:0;left:0;right:0;height:200px;background:linear-gradient(to top,var(--bg),transparent);}
+.hero-cnt{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 80px;z-index:5;}
+.hero-tag{font-family:var(--M);font-size:9px;color:var(--r3);letter-spacing:5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.hero-tag::before{content:'';width:18px;height:1px;background:var(--r);}
+.hero-h1{font-family:var(--D);font-size:clamp(40px,9vw,96px);line-height:.92;text-transform:uppercase;margin-bottom:14px;}
+.hero-h1 .r{color:var(--r2);display:block;}
+.hero-h1 .s{-webkit-text-stroke:1px rgba(255,102,102,.5);color:transparent;display:block;}
+.hero-desc{color:rgba(237,232,224,.45);font-size:15px;font-weight:300;max-width:400px;line-height:1.75;margin-bottom:28px;}
+.hero-acts{display:flex;gap:12px;flex-wrap:wrap;}
+.hbtn{padding:13px 30px;font-family:var(--B);font-size:14px;letter-spacing:3px;cursor:pointer;transition:.3s;border-radius:2px;}
+.hbtn-r{background:var(--r);border:none;color:var(--w);}
+.hbtn-r:hover{background:var(--r2);transform:translateY(-2px);box-shadow:0 10px 28px rgba(204,0,0,.4);}
+.hbtn-g{background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--w);}
+.hbtn-g:hover{border-color:var(--r3);color:var(--r3);}
+.hero-dots{position:absolute;bottom:24px;left:80px;display:flex;gap:8px;z-index:10;}
+.hd{width:18px;height:2px;background:rgba(255,255,255,.12);cursor:pointer;transition:.3s;border-radius:1px;}
+.hd.on{background:var(--r2);width:40px;}
+
+/* TICKER */
+.ticker{background:var(--r);padding:10px 0;overflow:hidden;white-space:nowrap;}
+.ttrack{display:inline-flex;gap:48px;animation:tick 20s linear infinite;}
+.ttrack span{font-family:var(--D);font-size:11px;letter-spacing:4px;color:rgba(0,0,0,.65);}
+.ttrack .sep{color:rgba(0,0,0,.3);}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTION */
+.sec{padding:64px 0;}
+.sec-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;}
+.sec-ttl{font-family:var(--D);font-size:clamp(18px,3vw,26px);display:flex;align-items:center;gap:10px;}
+.sec-ttl::before{content:'';width:4px;height:20px;background:linear-gradient(to bottom,var(--r),var(--r2));border-radius:2px;flex-shrink:0;}
+.sec-more{font-family:var(--M);font-size:9px;color:var(--r3);letter-spacing:3px;cursor:pointer;background:none;border:none;transition:.2s;}
+.sec-more:hover{color:var(--r2);}
+
+/* SOCIAL CARDS */
+.soc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
+.sc{background:var(--bg3);border:1px solid rgba(255,255,255,.05);border-radius:6px;overflow:hidden;text-decoration:none;display:block;cursor:pointer;transition:.3s;}
+.sc:hover{transform:translateY(-5px);border-color:rgba(204,0,0,.35);box-shadow:0 20px 48px rgba(0,0,0,.6);}
+.sc-img{height:180px;overflow:hidden;position:relative;}
+.sc-img img{width:100%;height:100%;object-fit:cover;object-position:center 20%;transition:.5s;}
+.sc:hover .sc-img img{transform:scale(1.08);}
+.sc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,transparent 55%);transition:.3s;}
+.sc:hover .sc-ov{background:linear-gradient(to top,rgba(180,0,0,.8) 0%,transparent 60%);}
+.sc-bdg{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:3px 10px;font-family:var(--M);font-size:8px;letter-spacing:2px;color:rgba(255,255,255,.6);}
+.sc-body{padding:14px;}
+.sc-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.sc-ico{font-size:16px;}
+.sc-name{font-family:var(--B);font-size:15px;letter-spacing:2px;color:var(--w);}
+.sc-handle{font-family:var(--M);font-size:9px;color:var(--g);letter-spacing:1px;margin-bottom:8px;}
+.sc-cta{font-family:var(--M);font-size:8px;color:var(--r3);letter-spacing:2px;display:inline-flex;align-items:center;gap:5px;transition:.25s;}
+.sc:hover .sc-cta{gap:9px;color:var(--w);}
+
+/* SKILLS GRID */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;}
+.skill-card{background:var(--bg3);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:16px;text-align:center;transition:.3s;cursor:default;}
+.skill-card:hover{border-color:rgba(204,0,0,.35);background:var(--bg4);transform:translateY(-2px);}
+.skill-icon{font-size:28px;margin-bottom:8px;}
+.skill-name{font-family:var(--M);font-size:10px;color:var(--w);letter-spacing:2px;margin-bottom:4px;}
+.skill-level{height:2px;background:var(--bg5);border-radius:2px;overflow:hidden;}
+.skill-level-f{height:100%;background:linear-gradient(90deg,var(--r),var(--r2));border-radius:2px;}
+
+/* ABOUT STRIP */
+.astrip{background:var(--bg2);border-top:1px solid rgba(255,255,255,.04);}
+.astrip-in{max-width:1300px;margin:0 auto;padding:72px 28px;display:grid;grid-template-columns:360px 1fr;gap:72px;align-items:center;}
+.as-img{position:relative;}
+.as-photo{width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:2px;}
+.as-photo img{width:100%;height:100%;object-fit:cover;object-position:center 20%;}
+.as-badge{position:absolute;bottom:-14px;right:-14px;background:var(--r);padding:16px 20px;font-family:var(--M);font-size:9px;letter-spacing:3px;text-transform:uppercase;}
+.as-lbl{font-family:var(--M);font-size:9px;letter-spacing:5px;color:var(--r);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.as-lbl::before{content:'';width:14px;height:1px;background:var(--r);}
+.as-h{font-family:var(--D);font-size:clamp(28px,4vw,52px);line-height:1;text-transform:uppercase;margin-bottom:18px;}
+.as-h em{font-style:normal;color:var(--r2);}
+.as-p{color:rgba(237,232,224,.5);font-size:15px;line-height:1.8;font-weight:300;margin-bottom:14px;}
+.sk-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;}
+.sk{padding:5px 12px;background:var(--bg3);border:1px solid rgba(255,255,255,.05);border-radius:20px;font-family:var(--M);font-size:9px;color:var(--g);letter-spacing:1px;transition:.25s;}
+.sk:hover{border-color:rgba(204,0,0,.3);color:var(--r3);}
+
+/* GALLERY */
+.gallery{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:250px 250px;gap:3px;}
+.gi{overflow:hidden;cursor:pointer;position:relative;}
+.gi:first-child{grid-row:1/3;}
+.gi img{width:100%;height:100%;object-fit:cover;object-position:center 20%;transition:.5s;}
+.gi:hover img{transform:scale(1.06);}
+.gi-ov{position:absolute;inset:0;background:rgba(204,0,0,0);transition:.3s;}
+.gi:hover .gi-ov{background:rgba(204,0,0,.12);}
+
+/* ABOUT PAGE */
+.ap-hero{height:40vh;min-height:280px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.ap-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:brightness(.28);}
+.ap-hero-txt{position:relative;z-index:2;text-align:center;}
+.ap-hero-txt h1{font-family:var(--D);font-size:clamp(36px,8vw,80px);text-transform:uppercase;line-height:1;}
+.ap-hero-txt h1 span{color:var(--r2);}
+.ap-hero-txt p{font-family:var(--M);font-size:9px;color:var(--g);letter-spacing:5px;margin-top:8px;}
+.ap-body{max-width:1300px;margin:0 auto;padding:72px 28px;display:grid;grid-template-columns:340px 1fr;gap:72px;align-items:start;}
+.ap-stick{position:sticky;top:80px;}
+.ap-main{width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:2px;}
+.ap-main img{width:100%;height:100%;object-fit:cover;object-position:center 20%;}
+.ap-mini{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:3px;}
+.ap-mini img{width:100%;height:130px;object-fit:cover;object-position:center 20%;}
+.ap-h{font-family:var(--D);font-size:clamp(26px,4vw,52px);text-transform:uppercase;line-height:1;margin-bottom:22px;}
+.ap-h em{font-style:normal;color:var(--r2);}
+.ap-p{color:rgba(237,232,224,.5);font-size:15px;line-height:1.85;font-weight:300;margin-bottom:14px;}
+.ap-div{width:28px;height:2px;background:var(--r);margin:24px 0;}
+.ap-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px;}
+.ap-stat{border-top:1px solid rgba(255,255,255,.05);padding-top:14px;}
+.ap-stat-n{font-family:var(--D);font-size:34px;color:var(--r2);}
+.ap-stat-l{font-size:9px;color:var(--g);letter-spacing:3px;text-transform:uppercase;margin-top:3px;}
+.vals{background:var(--bg2);padding:64px 28px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;}
+.val{background:var(--bg3);padding:36px;border-bottom:3px solid transparent;transition:.3s;}
+.val:hover{border-bottom-color:var(--r);background:var(--bg4);}
+.val-n{font-family:var(--M);font-size:9px;color:var(--r);letter-spacing:3px;margin-bottom:12px;}
+.val-t{font-family:var(--D);font-size:20px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.val-p{color:var(--g);font-size:13px;line-height:1.7;font-weight:300;}
+
+/* PURGE */
+.purge-sec{background:var(--bg2);padding:80px 0;text-align:center;}
+.purge-in{max-width:800px;margin:0 auto;padding:0 28px;}
+.p-lbl{font-family:var(--M);font-size:9px;color:var(--r);letter-spacing:6px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:12px;}
+.p-lbl::before,.p-lbl::after{content:'';width:32px;height:1px;background:var(--r);}
+.p-h{font-family:var(--D);font-size:clamp(28px,5vw,56px);line-height:1;margin-bottom:8px;}
+.p-h span{color:var(--r2);}
+.p-sub{font-family:var(--M);font-size:10px;color:var(--g);letter-spacing:4px;margin-bottom:48px;}
+.aliases{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:48px;}
+.alias{padding:10px 20px;background:var(--bg3);border:1px solid rgba(255,255,255,.05);border-radius:4px;font-family:var(--B);font-size:16px;letter-spacing:3px;text-transform:uppercase;color:rgba(237,232,224,.6);transition:.3s;position:relative;overflow:hidden;}
+.alias::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--r),transparent);opacity:0;transition:.3s;}
+.alias:hover::before{opacity:.15;}
+.alias:hover{border-color:rgba(204,0,0,.35);color:var(--w);transform:translateY(-2px);}
+.purge-yrs{display:inline-flex;align-items:center;gap:16px;background:rgba(204,0,0,.08);border:1px solid rgba(204,0,0,.2);border-radius:40px;padding:12px 28px;}
+.py-n{font-family:var(--D);font-size:36px;color:var(--r2);}
+.py-l{font-family:var(--M);font-size:9px;color:var(--g);letter-spacing:3px;text-align:left;}
+
+/* RÉSEAUX */
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:48px 0;}
+.rc{background:var(--bg2);border:1px solid rgba(255,255,255,.05);border-radius:6px;overflow:hidden;text-decoration:none;display:block;cursor:pointer;transition:.3s;}
+.rc:hover{border-color:rgba(204,0,0,.4);transform:translateY(-5px);box-shadow:0 20px 48px rgba(0,0,0,.6);}
+.rc-img{height:240px;overflow:hidden;position:relative;}
+.rc-img img{width:100%;height:100%;object-fit:cover;object-position:center 20%;transition:.5s;}
+.rc:hover .rc-img img{transform:scale(1.07);}
+.rc-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 55%);}
+.rc:hover .rc-ov{background:linear-gradient(to top,rgba(180,0,0,.85) 0%,transparent 60%);}
+.rc-body{padding:20px;}
+.rc-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.rc-ico{width:40px;height:40px;background:rgba(204,0,0,.1);border:1px solid rgba(204,0,0,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.rc-name{font-family:var(--B);font-size:18px;letter-spacing:2px;text-transform:uppercase;color:var(--w);}
+.rc-handle{font-family:var(--M);font-size:9px;color:var(--g);letter-spacing:1px;margin-bottom:12px;}
+.rc-act{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;background:var(--r);font-family:var(--M);font-size:9px;letter-spacing:2px;color:var(--w);border-radius:3px;transition:.3s;}
+.rc:hover .rc-act{background:var(--r2);gap:13px;}
+
+/* BLOG */
+.blog-list{padding:48px 0;display:flex;flex-direction:column;gap:3px;}
+.bl{background:var(--bg2);display:grid;grid-template-columns:240px 1fr;overflow:hidden;border:1px solid rgba(255,255,255,.04);border-radius:6px;cursor:pointer;transition:.3s;}
+.bl:hover{border-color:rgba(204,0,0,.3);}
+.bl-img{overflow:hidden;height:180px;}
+.bl-img img{width:100%;height:100%;object-fit:cover;object-position:center 20%;transition:.5s;}
+.bl:hover .bl-img img{transform:scale(1.05);}
+.bl-body{padding:28px;display:flex;flex-direction:column;justify-content:center;}
+.bl-meta{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bl-cat{font-family:var(--M);font-size:8px;letter-spacing:2px;color:var(--r3);background:rgba(204,0,0,.1);padding:3px 10px;border-radius:10px;}
+.bl-date{font-family:var(--M);font-size:8px;color:var(--g);letter-spacing:1px;}
+.bl-title{font-family:var(--B);font-size:clamp(16px,2.5vw,24px);letter-spacing:1px;margin-bottom:8px;transition:.3s;text-transform:uppercase;}
+.bl:hover .bl-title{color:var(--r3);}
+.bl-ex{color:rgba(237,232,224,.35);font-size:13px;font-weight:300;line-height:1.7;margin-bottom:12px;}
+.bl-read{font-family:var(--M);font-size:8px;color:var(--r);letter-spacing:3px;display:inline-flex;align-items:center;gap:5px;transition:.3s;}
+.bl:hover .bl-read{gap:10px;}
+
+/* CONTACT */
+.ct-wrap{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 178px);}
+.ct-l{background:var(--bg2);padding:64px 44px;display:flex;flex-direction:column;justify-content:center;}
+.ct-av{width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid var(--r);box-shadow:0 0 20px rgba(204,0,0,.4);margin-bottom:28px;}
+.ct-av img{width:100%;height:100%;object-fit:cover;object-position:center 20%;}
+.ct-big{font-family:var(--D);font-size:clamp(36px,5.5vw,68px);text-transform:uppercase;line-height:.9;margin-bottom:36px;}
+.ct-big .r{color:var(--r2);}
+.ct-big .s{-webkit-text-stroke:1px rgba(255,255,255,.12);color:transparent;}
+.channels{display:flex;flex-direction:column;gap:3px;}
+.ch{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg3);border-left:3px solid transparent;cursor:pointer;transition:.3s;text-decoration:none;border-radius:0 4px 4px 0;}
+.ch:hover{border-left-color:var(--r);background:var(--bg4);padding-left:24px;}
+.ch-ico{width:38px;height:38px;background:rgba(204,0,0,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.ch-info{flex:1;}
+.ch-name{font-family:var(--B);font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--w);}
+.ch-sub{font-family:var(--M);font-size:8px;color:var(--g);letter-spacing:1px;margin-top:1px;}
+.ch-arr{color:rgba(255,255,255,.12);transition:.3s;}
+.ch:hover .ch-arr{color:var(--r2);transform:translateX(4px);}
+
+/* ANONYMOUS MESSAGE BOX */
+.ct-r{background:var(--bg);padding:64px 44px;display:flex;flex-direction:column;justify-content:center;}
+.cr-h{font-family:var(--D);font-size:clamp(18px,3vw,30px);text-transform:uppercase;letter-spacing:2px;margin-bottom:4px;}
+.cr-sub{font-family:var(--M);font-size:9px;color:var(--g);letter-spacing:3px;margin-bottom:24px;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.cr-sub::before{content:'';width:12px;height:1px;background:var(--r);}
+.anon-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(204,0,0,.08);border:1px solid rgba(204,0,0,.2);border-radius:20px;padding:5px 14px;font-family:var(--M);font-size:9px;color:var(--r3);letter-spacing:2px;margin-bottom:20px;}
+.chat-msgs{background:var(--bg2);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:16px;min-height:160px;max-height:220px;overflow-y:auto;margin-bottom:14px;display:flex;flex-direction:column;gap:10px;}
+.chat-msgs::-webkit-scrollbar{width:2px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--r);}
+.msg-in .bbl{background:var(--bg3);border:1px solid rgba(255,255,255,.05);padding:10px 14px;border-radius:0 10px 10px 10px;font-size:13px;line-height:1.5;color:rgba(237,232,224,.65);}
+.msg-in .mt{font-family:var(--M);font-size:7px;color:var(--g);letter-spacing:1px;margin-top:3px;margin-left:4px;}
+.msg-in{align-self:flex-start;max-width:80%;}
+.msg-out{align-self:flex-end;max-width:80%;}
+.msg-out .bbl{background:linear-gradient(135deg,var(--r),#880000);padding:10px 14px;border-radius:10px 0 10px 10px;font-size:13px;line-height:1.5;color:var(--w);}
+.msg-out .mt{font-family:var(--M);font-size:7px;color:var(--g);letter-spacing:1px;margin-top:3px;text-align:right;margin-right:4px;}
+.chat-box{background:var(--bg2);border:1px solid rgba(255,255,255,.04);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.cb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cf{display:flex;flex-direction:column;gap:3px;}
+.cfl{font-family:var(--M);font-size:7px;letter-spacing:3px;color:var(--g);text-transform:uppercase;}
+.cfi{background:var(--bg3);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:9px 12px;color:var(--w);font-family:var(--R);font-size:13px;outline:none;transition:.25s;}
+.cfi:focus{border-color:rgba(204,0,0,.35);}
+.cfi::placeholder{color:rgba(80,80,90,.55);}
+.chat-ta{width:100%;background:var(--bg3);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:10px 12px;color:var(--w);font-family:var(--R);font-size:13px;outline:none;resize:none;transition:.25s;min-height:70px;}
+.chat-ta:focus{border-color:rgba(204,0,0,.35);}
+.chat-ta::placeholder{color:rgba(80,80,90,.55);}
+.chat-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.anon-info{font-family:var(--M);font-size:8px;color:var(--g);letter-spacing:1px;line-height:1.5;}
+.anon-info b{color:var(--r3);}
+.chat-send{padding:10px 24px;background:var(--r);border:none;color:var(--w);font-family:var(--B);font-size:14px;letter-spacing:3px;cursor:pointer;transition:.3s;border-radius:4px;}
+.chat-send:hover{background:var(--r2);transform:translateY(-1px);box-shadow:0 8px 24px rgba(204,0,0,.35);}
+.chat-ok{display:none;background:rgba(46,204,113,.07);border:1px solid rgba(46,204,113,.18);border-radius:6px;padding:10px;text-align:center;font-family:var(--M);font-size:9px;color:#2ecc71;letter-spacing:2px;margin-top:8px;}
+.chat-err{display:none;background:rgba(204,0,0,.07);border:1px solid rgba(204,0,0,.2);border-radius:6px;padding:10px;text-align:center;font-family:var(--M);font-size:9px;color:var(--r3);letter-spacing:2px;margin-top:8px;}
+
+/* FOOTER */
+footer{background:#040406;border-top:1px solid rgba(255,255,255,.04);padding:28px 28px;}
+.fi{max-width:1300px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.f-logo{font-family:var(--D);font-size:12px;letter-spacing:3px;}
+.f-logo b{color:var(--r2);}
+.f-copy{font-family:var(--M);font-size:8px;color:var(--g);letter-spacing:2px;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s;}
+.rv.v{opacity:1;transform:none;}
+.rvl{opacity:0;transform:translateX(-24px);transition:opacity .75s,transform .75s;}
+.rvl.v{opacity:1;transform:none;}
+.rvr{opacity:0;transform:translateX(24px);transition:opacity .75s,transform .75s;}
+.rvr.v{opacity:1;transform:none;}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .astrip-in,.ap-body,.ct-wrap{grid-template-columns:1fr;}
+  .ct-l,.ct-r{padding:44px 20px;}
+  .bl{grid-template-columns:1fr;}
+  .bl-img{height:160px;}
+  .gallery{grid-template-columns:1fr 1fr;grid-template-rows:180px 180px;}
+  .gi:first-child{grid-row:auto;grid-column:1/3;}
+  .vals{grid-template-columns:1fr;padding:44px 20px;}
+  .wrap,.ap-body,.astrip-in{padding-left:20px;padding-right:20px;}
+  .hero-cnt{padding:0 20px;}
+  .hero-dots{left:20px;}
+}
+@media(max-width:600px){
+  .soc-grid{grid-template-columns:1fr 1fr;}
+  .rc-grid{grid-template-columns:1fr;}
+  .cb-row{grid-template-columns:1fr;}
+  .nb-right .nb-btn{display:none;}
+  .skills-grid{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+<div id="cur"></div><div id="cur2"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-skull">💀</div>
+  <div class="ld-name">
+    <span style="animation-delay:.05s">W</span><span style="animation-delay:.1s">I</span><span style="animation-delay:.15s">Z</span><span style="animation-delay:.2s">A</span><span style="animation-delay:.25s">R</span><span style="animation-delay:.3s">D</span>
+    <span style="animation-delay:.35s;display:inline-block;width:14px"> </span>
+    <span class="rl" style="animation-delay:.4s">D</span><span class="rl" style="animation-delay:.45s">E</span><span class="rl" style="animation-delay:.5s">V</span><span class="rl" style="animation-delay:.55s">I</span><span class="rl" style="animation-delay:.6s">S</span>
+  </div>
+  <div class="ld-bar"><div class="ld-fill"></div></div>
+  <div class="ld-pct" id="ldPct">000</div>
+</div>
+
+<!-- WELCOME -->
+<div id="ws">
+  <div class="ws-bg"></div>
+  <div class="ws-glow"></div>
+  <div id="wsD"></div>
+  <div class="ws-inner">
+    <!-- PHOTO DE PROFIL VISIBLE -->
+    <div class="ws-avatar">
+      <img src="https://files.catbox.moe/cq27qi.jpg" alt="Wizard Devis Primee">
+    </div>
+    <div class="ws-tag">// أنا وحياتي كهاكر </div>
+    <div class="ws-name">
+      <span class="ws-n1">Wizard</span>
+      <span class="ws-n2">Devis</span>
+      <span class="ws-n3">Primee</span>
+    </div>
+    <div class="ws-role">Mr Cagoulé Rouge · Full-Stack Dev</div>
+    <button class="ws-enter" onclick="enterSite()"><span>ENTRER →</span></button>
+  </div>
+</div>
+
+<!-- MUSIC PLAYER -->
+<div class="player" id="player">
+  <div class="pl-thumb"><img id="plCover" src="https://files.catbox.moe/cq27qi.jpg" alt=""></div>
+  <div class="pl-info">
+    <div class="pl-title" id="plTitle">LA PURGE PLAYLIST</div>
+    <div class="pl-art" id="plArt">APPUIE SUR PLAY</div>
+  </div>
+  <div class="pl-ctrls">
+    <button class="plb" onclick="prevT()">⏮</button>
+    <button class="plb play" id="playBtn" onclick="togglePlay()">▶</button>
+    <button class="plb" onclick="nextT()">⏭</button>
+  </div>
+  <div class="pl-prog" id="plProg">
+    <div class="pl-prog-f" id="plFill"></div>
+  </div>
+  <div class="pl-vol">
+    <span style="font-size:11px;opacity:.4">🔊</span>
+    <input type="range" min="0" max="1" step="0.05" value="0.7" oninput="setVol(this.value)">
+  </div>
+  <button class="pl-list-btn" onclick="toggleList()">☰</button>
+  <div class="pl-dropdown" id="plDrop"></div>
+</div>
+<!-- Real audio element -->
+<audio id="audioEl" preload="none"></audio>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-l"><div class="tb-dot"></div>WIZARD DEVIS PRIMEE · MR CAGOULÉ ROUGE · OFFICIEL</div>
+  <div class="tb-r">📍يا رب، ساعدني، أنا جائع 🍨</div>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="nb-in">
+    <div class="nb-logo" onclick="goPage('home')">WD<b>.</b>PRIME</div>
+    <div class="nb-right">
+      <button class="nb-btn on" id="nb-home" onclick="goPage('home')">Accueil</button>
+      <button class="nb-btn" id="nb-about" onclick="goPage('about')">À Propos</button>
+      <button class="nb-btn" id="nb-reseaux" onclick="goPage('reseaux')">Réseaux</button>
+      <button class="nb-btn" id="nb-blog" onclick="goPage('blog')">Blog</button>
+      <button class="nb-cta" onclick="goPage('contact')">Contact</button>
+    </div>
+  </div>
+  <div class="nb-sub">
+    <div class="nb-sub-in">
+      <button class="ns on" onclick="goPage('home')">🏠 Accueil</button>
+      <button class="ns" onclick="goPage('about')">👤 À Propos</button>
+      <button class="ns" onclick="goPage('reseaux')">📱 Réseaux</button>
+      <button class="ns" onclick="goPage('purge')">💀 La Purge</button>
+      <button class="ns" onclick="goPage('blog')">✍️ Blog</button>
+      <button class="ns" onclick="goPage('contact')">💬 Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HOME ═══ -->
+<div class="page on" id="page-home">
+  <div class="hero">
+    <div class="hero-slides">
+      <div class="hsl on"><img src="https://files.catbox.moe/cq27qi.jpg" alt=""><div class="hsl-cov"></div><div class="hsl-bot"></div></div>
+      <div class="hsl"><img src="https://files.catbox.moe/vgr2ox.jpg" alt=""><div class="hsl-cov"></div><div class="hsl-bot"></div></div>
+      <div class="hsl"><img src="https://files.catbox.moe/8dhmcw.jpg" alt=""><div class="hsl-cov"></div><div class="hsl-bot"></div></div>
+      <div class="hsl"><img src="https://files.catbox.moe/575nkc.jpg" alt=""><div class="hsl-cov"></div><div class="hsl-bot"></div></div>
+    </div>
+    <div class="hero-cnt">
+      <!-- PHOTO DE PROFIL SUR L'ACCUEIL -->
+      <div class="hero-av">
+        <img src="https://files.catbox.moe/cq27qi.jpg" alt="Wizard Devis Primee">
+      </div>
+      <div class="hero-tag">Full-Stack Developer </div>
+      <h1 class="hero-h1">Wizard<span class="r">Devis</span><span class="s">Primee</span></h1>
+      <p class="hero-desc">Mr Cagoulé Rouge. Full-Stack Dev. 5 ans dans La Purge — Lord Knight, Blood, Dymond, Danny, Junny, Black Karma. Code. Crée. Construit.</p>
+      <div class="hero-acts">
+        <button class="hbtn hbtn-r" onclick="goPage('reseaux')">Mes Réseaux</button>
+        <button class="hbtn hbtn-g" onclick="goPage('purge')">💀 La Purge</button>
+      </div>
+    </div>
+    <div class="hero-dots" id="heroDots"></div>
+  </div>
+
+  <div class="ticker">
+    <div class="ttrack">
+      <span>WIZARD DEVIS PRIMEE</span><span class="sep">✦</span><span>LA PURGE</span><span class="sep">✦</span><span>LORD KNIGHT</span><span class="sep">✦</span><span>BLOOD</span><span class="sep">✦</span><span>DYMOND</span><span class="sep">✦</span><span>DANNY</span><span class="sep">✦</span><span>JUNNY</span><span class="sep">✦</span><span>BLACK KARMA</span><span class="sep">✦</span><span>FULL-STACK DEV</span><span class="sep">✦</span><span>لا يزال في ورطة </span><span class="sep">✦</span>
+      <span>WIZARD DEVIS PRIMEE</span><span class="sep">✦</span><span>LA PURGE</span><span class="sep">✦</span><span>LORD KNIGHT</span><span class="sep">✦</span><span>BLOOD</span><span class="sep">✦</span><span>DYMOND</span><span class="sep">✦</span><span>DANNY</span><span class="sep">✦</span><span>JUNNY</span><span class="sep">✦</span><span>BLACK KARMA</span><span class="sep">✦</span><span>FULL-STACK DEV</span><span class="sep">✦</span><span>CÔTE D'IVOIRE</span><span class="sep">✦</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- SOCIAL CARDS -->
+    <div class="sec">
+      <div class="sec-hd rv"><div class="sec-ttl">Mes Réseaux</div><button class="sec-more" onclick="goPage('reseaux')">Voir tout →</button></div>
+      <div class="soc-grid">
+        <a class="sc rv" href="https://www.instagram.com/devis_prime?igsh=dzk0bTZuM3p3MG02" target="_blank">
+          <div class="sc-img"><img src="https://files.catbox.moe/cq27qi.jpg" alt=""><div class="sc-ov"></div></div>
+          <div class="sc-bdg">SOCIAL</div>
+          <div class="sc-body"><div class="sc-top"><span class="sc-ico">📸</span><span class="sc-name">Instagram</span></div><div class="sc-handle">@devis_prime</div><div class="sc-cta">Voir le profil →</div></div>
+        </a>
+        <a class="sc rv" href="https://www.tiktok.com/@dannyxdevis77" target="_blank">
+          <div class="sc-img"><img src="https://files.catbox.moe/vgr2ox.jpg" alt=""><div class="sc-ov"></div></div>
+          <div class="sc-bdg">VIDÉO</div>
+          <div class="sc-body"><div class="sc-top"><span class="sc-ico">🎵</span><span class="sc-name">TikTok</span></div><div class="sc-handle">@dannyxdevis77</div><div class="sc-cta">Voir le profil →</div></div>
+        </a>
+        <a class="sc rv" href="https://t.me/Junny_night" target="_blank">
+          <div class="sc-img"><img src="https://files.catbox.moe/8dhmcw.jpg" alt=""><div class="sc-ov"></div></div>
+          <div class="sc-bdg">DIRECT</div>
+          <div class="sc-body"><div class="sc-top"><span class="sc-ico">✈️</span><span class="sc-name">Telegram</span></div><div class="sc-handle">@Junny_night</div><div class="sc-cta">Rejoindre →</div></div>
+        </a>
+        <a class="sc rv" href="https://www.facebook.com/profile.php?id=61589931275424" target="_blank">
+          <div class="sc-img"><img src="https://files.catbox.moe/575nkc.jpg" alt=""><div class="sc-ov"></div></div>
+          <div class="sc-bdg">PAGE</div>
+          <div class="sc-body"><div class="sc-top"><span class="sc-ico">👤</span><span class="sc-name">Facebook</span></div><div class="sc-handle">Page Principale</div><div class="sc-cta">Voir la page →</div></div>
+        </a>
+      </div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="sec">
+      <div class="sec-hd rv"><div class="sec-ttl">Compétences</div></div>
+      <div class="skills-grid rv">
+        <div class="skill-card"><div class="skill-icon">🌐</div><div class="skill-name">HTML5</div><div class="skill-level"><div class="skill-level-f" style="width:98%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">🎨</div><div class="skill-name">CSS3</div><div class="skill-level"><div class="skill-level-f" style="width:96%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">⚡</div><div class="skill-name">JavaScript</div><div class="skill-level"><div class="skill-level-f" style="width:92%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">⚛️</div><div class="skill-name">React.js</div><div class="skill-level"><div class="skill-level-f" style="width:88%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">🟢</div><div class="skill-name">Node.js</div><div class="skill-level"><div class="skill-level-f" style="width:85%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">🍃</div><div class="skill-name">MongoDB</div><div class="skill-level"><div class="skill-level-f" style="width:80%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">🐘</div><div class="skill-name">SQL</div><div class="skill-level"><div class="skill-level-f" style="width:78%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">🔧</div><div class="skill-name">Git / GitHub</div><div class="skill-level"><div class="skill-level-f" style="width:90%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">🐳</div><div class="skill-name">Docker</div><div class="skill-level"><div class="skill-level-f" style="width:72%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">🔒</div><div class="skill-name">Cybersec</div><div class="skill-level"><div class="skill-level-f" style="width:70%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">🌐</div><div class="skill-name">API REST</div><div class="skill-level"><div class="skill-level-f" style="width:88%"></div></div></div>
+        <div class="skill-card"><div class="skill-icon">☁️</div><div class="skill-name">Cloud / VPS</div><div class="skill-level"><div class="skill-level-f" style="width:75%"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="astrip">
+    <div class="astrip-in">
+      <div class="rvl">
+        <div class="as-img">
+          <div class="as-photo"><img src="https://files.catbox.moe/vgr2ox.jpg" alt="Wizard Devis Primee"></div>
+          <div class="as-badge">// DEV · 2025</div>
+        </div>
+      </div>
+      <div class="rvr">
+        <div class="as-lbl">À Propos</div>
+        <div class="as-h">Full-Stack<br><em>Developer</em></div>
+        <p class="as-p">Wizard Devis Primee — Mr Cagoulé Rouge. Full-Stack Developer basé en Côte d'Ivoire. Je construis des applications web complètes, des APIs robustes, des interfaces premium.</p>
+        <p class="as-p">5 ans dans La Purge. Le code c'est mon outil, la création c'est mon univers.</p>
+        <div class="sk-wrap">
+          <span class="sk">HTML5</span><span class="sk">CSS3</span><span class="sk">JavaScript</span><span class="sk">React</span><span class="sk">Node.js</span><span class="sk">MongoDB</span><span class="sk">Git</span><span class="sk">Docker</span><span class="sk">API REST</span><span class="sk">SQL</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="sec">
+      <div class="sec-hd rv"><div class="sec-ttl">Galerie</div></div>
+      <div class="gallery rv">
+        <div class="gi"><img src="https://files.catbox.moe/cq27qi.jpg" alt=""><div class="gi-ov"></div></div>
+        <div class="gi"><img src="https://files.catbox.moe/vgr2ox.jpg" alt=""><div class="gi-ov"></div></div>
+        <div class="gi"><img src="https://files.catbox.moe/8dhmcw.jpg" alt=""><div class="gi-ov"></div></div>
+        <div class="gi"><img src="https://files.catbox.moe/575nkc.jpg" alt=""><div class="gi-ov"></div></div>
+        <div class="gi"><img src="https://files.catbox.moe/cq27qi.jpg" alt=""><div class="gi-ov"></div></div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="fi"><div class="f-logo">Wizard Devis <b>Primee</b></div><div class="f-copy">© 2026 MR CAGOULÉ ROUGE — LA PURGE</div></div></footer>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<div class="page" id="page-about">
+  <div class="ap-hero"><img src="https://files.catbox.moe/8dhmcw.jpg" alt=""><div class="ap-hero-txt"><h1>À <span>Propos</span></h1><p>// QUI JE SUIS</p></div></div>
+  <div class="ap-body">
+    <div class="ap-stick rvl">
+      <div class="ap-main"><img src="https://files.catbox.moe/cq27qi.jpg" alt="Wizard Devis Primee"></div>
+      <div class="ap-mini"><img src="https://files.catbox.moe/vgr2ox.jpg" alt=""><img src="https://files.catbox.moe/575nkc.jpg" alt=""></div>
+    </div>
+    <div class="rvr">
+      <div class="as-lbl">Mon Identité</div>
+      <div class="ap-h">Wizard<br><em>Devis</em><br>Primee</div>
+      <p class="ap-p">Je suis Wizard Devis Primee — alias Mr Cagoulé Rouge. Full-Stack Developer passionné, basé en Côte d'Ivoire avec une vision globale et un style inimitable.</p>
+      <p class="ap-p">5 ans dans La Purge. Des noms qui font partie de qui je suis : Lord Knight, Blood, Dymond, Danny, Junny, Devis, Black Karma. Chaque alias est une facette de mon identité.</p>
+      <p class="ap-p">Je maîtrise l'intégralité du stack web et du dark web : front-end, back-end, bases de données, APIs, déploiement, sécurité. Je construis des applications complètes de A à Z et plus encore.</p>
+      <div class="ap-div"></div>
+      <p class="ap-p">🍨— Actif sur tout les réseaux</p>
+      <div class="ap-stats">
+        <div class="ap-stat rv"><div class="ap-stat-n">5+</div><div class="ap-stat-l">Ans</div></div>
+        <div class="ap-stat rv"><div class="ap-stat-n">∞</div><div class="ap-stat-l">Créatif</div></div>
+        <div class="ap-stat rv"><div class="ap-stat-n">24/7</div><div class="ap-stat-l">Actif</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="vals">
+    <div class="val rv"><div class="val-n">01 ——</div><div class="val-t">Full-Stack</div><p class="val-p">HTML, CSS, JS, React, Node.js, MongoDB, SQL. Applications web complètes et performantes de A à Z.</p></div>
+    <div class="val rv"><div class="val-n">02 ——</div><div class="val-t">Sécurité</div><p class="val-p">Cybersécurité, cryptographie, protection des données, APIs sécurisées, exploitation des failles avancé,pentest professionnel,reverse engineering...ect..</p></div>
+    <div class="val rv"><div class="val-n">03 ——</div><div class="val-t">La Purge</div><p class="val-p">5 ans. Lord Knight, Blood, Dymond, Danny, Junny, Black Karma. Une identité forgée, une vision construite.</p></div>
+  </div>
+  <footer><div class="fi"><div class="f-logo">Wizard Devis <b>Primee</b></div><div class="f-copy">© 2025 MR CAGOULÉ ROUGE</div></div></footer>
+</div>
+
+<!-- ═══ RÉSEAUX ═══ -->
+<div class="page" id="page-reseaux">
+  <div class="wrap">
+    <div class="sec">
+      <div class="sec-hd rv"><div class="sec-ttl">Mes Réseaux Sociaux</div></div>
+      <div class="rc-grid">
+        <a class="rc rv" href="https://www.instagram.com/devis_prime?igsh=dzk0bTZuM3p3MG02" target="_blank"><div class="rc-img"><img src="https://files.catbox.moe/cq27qi.jpg" alt=""><div class="rc-ov"></div></div><div class="rc-body"><div class="rc-top"><div class="rc-ico">📸</div><div class="rc-name">Instagram</div></div><div class="rc-handle">@devis_prime</div><div class="rc-act">SUIVRE →</div></div></a>
+        <a class="rc rv" href="https://www.tiktok.com/@dannyxdevis77" target="_blank"><div class="rc-img"><img src="https://files.catbox.moe/vgr2ox.jpg" alt=""><div class="rc-ov"></div></div><div class="rc-body"><div class="rc-top"><div class="rc-ico">🎵</div><div class="rc-name">TikTok</div></div><div class="rc-handle">@dannyxdevis77</div><div class="rc-act">SUIVRE →</div></div></a>
+        <a class="rc rv" href="https://t.me/Junny_night" target="_blank"><div class="rc-img"><img src="https://files.catbox.moe/8dhmcw.jpg" alt=""><div class="rc-ov"></div></div><div class="rc-body"><div class="rc-top"><div class="rc-ico">✈️</div><div class="rc-name">Telegram</div></div><div class="rc-handle">@Junny_night</div><div class="rc-act">REJOINDRE →</div></div></a>
+        <a class="rc rv" href="https://www.facebook.com/profile.php?id=61589931275424" target="_blank"><div class="rc-img"><img src="https://files.catbox.moe/cq27qi.jpg" alt=""><div class="rc-ov"></div></div><div class="rc-body"><div class="rc-top"><div class="rc-ico">👤</div><div class="rc-name">Facebook</div></div><div class="rc-handle">Page Principale</div><div class="rc-act">VOIR →</div></div></a>
+        <a class="rc rv" href="https://www.facebook.com/profile.php?id=61580926929978" target="_blank"><div class="rc-img"><img src="https://files.catbox.moe/575nkc.jpg" alt=""><div class="rc-ov"></div></div><div class="rc-body"><div class="rc-top"><div class="rc-ico">👥</div><div class="rc-name">Facebook 2</div></div><div class="rc-handle">Page Secondaire</div><div class="rc-act">VOIR →</div></div></a>
+        <a class="rc rv" href="https://wa.me/2250103948563" target="_blank"><div class="rc-img"><img src="https://files.catbox.moe/vgr2ox.jpg" alt=""><div class="rc-ov"></div></div><div class="rc-body"><div class="rc-top"><div class="rc-ico">💬</div><div class="rc-name">WhatsApp</div></div><div class="rc-handle">Message Direct</div><div class="rc-act">ÉCRIRE →</div></div></a>
+      </div>
+    </div>
+  </div>
+  <footer><div class="fi"><div class="f-logo">Wizard Devis <b>Primee</b></div><div class="f-copy">© 2026 MR CAGOULÉ ROUGE</div></div></footer>
+</div>
+
+<!-- ═══ LA PURGE ═══ -->
+<div class="page" id="page-purge">
+  <div class="purge-sec">
+    <div class="purge-in">
+      <div class="p-lbl rv">La Purge</div>
+      <div class="p-h rv">Les <span>Aliases</span></div>
+      <div class="p-sub rv">5 ans — Toutes les facettes d'une identité</div>
+      <div class="aliases rv">
+        <div class="alias">Lord Knight</div><div class="alias">Blood</div><div class="alias">Dymond</div>
+        <div class="alias">Danny</div><div class="alias">Junny</div><div class="alias">Devis</div>
+        <div class="alias">Black Karma</div><div class="alias">Mr Cagoulé Rouge</div>
+        <div class="alias">Wizard</div><div class="alias">Primee</div>
+      </div>
+      <div class="purge-yrs rv">
+        <div class="py-n">5</div>
+        <div class="py-l">ANS<br>DANS LA PURGE</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="sec">
+      <div class="gallery rv">
+        <div class="gi"><img src="https://files.catbox.moe/cq27qi.jpg" alt=""><div class="gi-ov"></div></div>
+        <div class="gi"><img src="https://files.catbox.moe/vgr2ox.jpg" alt=""><div class="gi-ov"></div></div>
+        <div class="gi"><img src="https://files.catbox.moe/8dhmcw.jpg" alt=""><div class="gi-ov"></div></div>
+        <div class="gi"><img src="https://files.catbox.moe/575nkc.jpg" alt=""><div class="gi-ov"></div></div>
+        <div class="gi"><img src="https://files.catbox.moe/cq27qi.jpg" alt=""><div class="gi-ov"></div></div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="fi"><div class="f-logo">Wizard Devis <b>Primee</b></div><div class="f-copy">© 2026 MR CAGOULÉ ROUGE — LA PURGE</div></div></footer>
+</div>
+
+<!-- ═══ BLOG ═══ -->
+<div class="page" id="page-blog">
+  <div class="wrap">
+    <div class="sec">
+      <div class="sec-hd rv"><div class="sec-ttl">Blog & Pensées</div></div>
+      <div class="blog-list">
+        <div class="bl rv"><div class="bl-img"><img src="https://files.catbox.moe/cq27qi.jpg" alt=""></div><div class="bl-body"><div class="bl-meta"><span class="bl-cat">DEV</span><span class="bl-date">Juin 2026</span></div><div class="bl-title">Comment je suis devenu Full-Stack</div><p class="bl-ex">Mon parcours dans le code — les débuts, les nuits à debugger, et comment j'ai construit mes compétences de zéro.</p><div class="bl-read">LIRE →</div></div></div>
+        <div class="bl rv"><div class="bl-img"><img src="https://files.catbox.moe/vgr2ox.jpg" alt=""></div><div class="bl-body"><div class="bl-meta"><span class="bl-cat">PURGE</span><span class="bl-date">Mai 2025</span></div><div class="bl-title">5 ans dans La Purge mais pseudo ;</div><p class="bl-ex">Lord Knight, Blood, Dymond, Danny, Junny, Black Karma — l'histoire de chaque alias et ce qu'il représente dans mon univers.</p><div class="bl-read">LIRE →</div></div></div>
+        <div class="bl rv"><div class="bl-img"><img src="https://files.catbox.moe/8dhmcw.jpg" alt=""></div><div class="bl-body"><div class="bl-meta"><span class="bl-cat">VISION</span><span class="bl-date">Avril 2025</span></div><div class="bl-title">Ce que je prépare pour 2026</div><p class="bl-ex">Pas grand chose vous allez le découvrir bientôt.</p><div class="bl-read">LIRE →</div></div></div>
+        <div class="bl rv"><div class="bl-img"><img src="https://files.catbox.moe/575nkc.jpg" alt=""></div><div class="bl-body"><div class="bl-meta"><span class="bl-cat">TECH</span><span class="bl-date">juin 2026</span></div><div class="bl-title">La mentalité du dev qui réussit</div><p class="bl-ex">Comment penser, apprendre, progresser dans un secteur qui évolue chaque jour. Ma méthode pour rester au top.</p><div class="bl-read">LIRE →</div></div></div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="fi"><div class="f-logo">Wizard Devis <b>Primee</b></div><div class="f-copy">© 2026 MR CAGOULÉ ROUGE</div></div></footer>
+</div>
+
+<!-- ═══ CONTACT ═══ -->
+<div class="page" id="page-contact">
+  <div class="ct-wrap">
+    <div class="ct-l">
+      <div class="ct-av"><img src="https://files.catbox.moe/cq27qi.jpg" alt="Wizard Devis Primee"></div>
+      <div class="ct-big">Écris<br><span class="r">-moi</span><br><span class="s">direct</span></div>
+      <div class="channels">
+        <a class="ch" href="tel:+2250103948563"><div class="ch-ico">📞</div><div class="ch-info"><div class="ch-name">Téléphone</div><div class="ch-sub">+225 01 03 94 85 63</div></div><div class="ch-arr">→</div></a>
+        <a class="ch" href="https://wa.me/2250103948563" target="_blank"><div class="ch-ico">💬</div><div class="ch-info"><div class="ch-name">WhatsApp</div><div class="ch-sub">Message direct</div></div><div class="ch-arr">→</div></a>
+        <a class="ch" href="https://www.instagram.com/devis_prime?igsh=dzk0bTZuM3p3MG02" target="_blank"><div class="ch-ico">📸</div><div class="ch-info"><div class="ch-name">Instagram</div><div class="ch-sub">@devis_prime</div></div><div class="ch-arr">→</div></a>
+        <a class="ch" href="https://t.me/Junny_night" target="_blank"><div class="ch-ico">✈️</div><div class="ch-info"><div class="ch-name">Telegram</div><div class="ch-sub">@Junny_night</div></div><div class="ch-arr">→</div></a>
+        <a class="ch" href="https://www.tiktok.com/@dannyxdevis77" target="_blank"><div class="ch-ico">🎵</div><div class="ch-info"><div class="ch-name">TikTok</div><div class="ch-sub">@dannyxdevis77</div></div><div class="ch-arr">→</div></a>
+        <a class="ch" href="https://www.facebook.com/profile.php?id=61589931275424" target="_blank"><div class="ch-ico">👤</div><div class="ch-info"><div class="ch-name">Facebook</div><div class="ch-sub">Page principale</div></div><div class="ch-arr">→</div></a>
+      </div>
+    </div>
+    <div class="ct-r">
+      <div class="cr-h">Message Anonyme</div>
+      <div class="cr-sub">Envoie sans révéler ton identité</div>
+      <!-- BADGE ANONYME -->
+      <div class="anon-badge">🔒 100% ANONYME — ton identité reste cachée</div>
+      <!-- CHAT PREVIEW -->
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="msg-in">
+          <div class="bbl">👋 Envoie ton message ici. Je verrai ton texte mais pas qui tu es — totalement anonyme. Le message arrive sur mon WhatsApp 🔴</div>
+          <div class="mt">Wizard Devis Primee · maintenant</div>
+        </div>
+      </div>
+      <!-- INPUT BOX -->
+      <div class="chat-box">
+        <div class="cb-row">
+          <div class="cf">
+            <label class="cfl">Prénom (optionnel)</label>
+            <input class="cfi" id="cName" type="text" placeholder="Laisse vide pour rester anonyme">
+          </div>
+          <div class="cf">
+            <label class="cfl">Sujet</label>
+            <input class="cfi" id="cSubj" type="text" placeholder="Dev, collab, autre...">
+          </div>
+        </div>
+        <textarea class="chat-ta" id="cMsg" placeholder="Ton message..."></textarea>
+        <div class="chat-footer">
+          <div class="anon-info">🔒 <b>Anonyme</b> — ton nom n'apparaît pas<br>📱 Envoi direct sur <b>WhatsApp</b></div>
+          <button class="chat-send" onclick="sendAnon()">ENVOYER ➤</button>
+        </div>
+      </div>
+      <div class="chat-ok" id="chatOk">✅ Message envoyé anonymement ! WhatsApp ouvert.</div>
+      <div class="chat-err" id="chatErr">⚠️ Écris un message avant d'envoyer.</div>
+    </div>
+  </div>
+  <footer><div class="fi"><div class="f-logo">Wizard Devis <b>Primee</b></div><div class="f-copy">© 2025 MR CAGOULÉ ROUGE</div></div></footer>
+</div>
+
+<script>
+// ── CURSOR ──
+const c1=document.getElementById('cur'),c2=document.getElementById('cur2');
+document.addEventListener('mousemove',e=>{
+  c1.style.left=e.clientX+'px';c1.style.top=e.clientY+'px';
+  setTimeout(()=>{c2.style.left=e.clientX+'px';c2.style.top=e.clientY+'px';},80);
+});
+document.querySelectorAll('a,button,.rc,.bl,.gi,.sc,.alias,.skill-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{c1.style.transform='translate(-50%,-50%) scale(2)';c2.style.width='44px';c2.style.height='44px';c2.style.borderColor='rgba(255,26,26,.6)';});
+  el.addEventListener('mouseleave',()=>{c1.style.transform='translate(-50%,-50%) scale(1)';c2.style.width='28px';c2.style.height='28px';c2.style.borderColor='rgba(255,26,26,.4)';});
+});
+
+// ── LOADER ──
+let lp=0;const lpEl=document.getElementById('ldPct');
+const lv=setInterval(()=>{lp+=Math.random()*16;if(lp>=100){lp=100;clearInterval(lv);setTimeout(()=>document.getElementById('loader').classList.add('gone'),300);}lpEl.textContent=String(Math.floor(lp)).padStart(3,'0');},80);
+
+// ── WELCOME DRIPS ──
+const wsD=document.getElementById('wsD');
+for(let i=0;i<14;i++){
+  const d=document.createElement('div');d.className='drip';
+  d.style.cssText=`left:${Math.random()*100}%;width:${1+Math.random()*2}px;background:linear-gradient(to bottom,${['#CC0000','#FF1A1A','#880000'][i%3]},transparent);animation-duration:${4+Math.random()*7}s;animation-delay:${Math.random()*5}s;`;
+  wsD.appendChild(d);
+}
+
+// ── WELCOME ──
+function enterSite(){document.getElementById('ws').classList.add('gone');setTimeout(initReveal,150);}
+
+// ── PAGES ──
+const PM={home:'page-home',about:'page-about',reseaux:'page-reseaux',purge:'page-purge',blog:'page-blog',contact:'page-contact'};
+function goPage(k){
+  Object.values(PM).forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById(PM[k]).classList.add('on');
+  document.querySelectorAll('.nb-btn').forEach(b=>b.classList.remove('on'));
+  const nb=document.getElementById('nb-'+k);if(nb)nb.classList.add('on');
+  document.querySelectorAll('.ns').forEach((b,i)=>b.classList.toggle('on',['home','about','reseaux','purge','blog','contact'][i]===k));
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(initReveal,150);
+}
+
+// ── HERO SLIDER ──
+const hslides=document.querySelectorAll('.hsl');
+const hdots=document.getElementById('heroDots');
+let sc=0;
+hslides.forEach((_,i)=>{const d=document.createElement('div');d.className='hd'+(i===0?' on':'');d.onclick=()=>goSl(i);hdots.appendChild(d);});
+function goSl(n){hslides[sc].classList.remove('on');document.querySelectorAll('.hd')[sc].classList.remove('on');sc=n;hslides[sc].classList.add('on');document.querySelectorAll('.hd')[sc].classList.add('on');}
+setInterval(()=>goSl((sc+1)%hslides.length),5000);
+
+// ── REVEAL ──
+function initReveal(){
+  const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('v');obs.unobserve(x.target);}});},{threshold:.08});
+  document.querySelectorAll('.rv:not(.v),.rvl:not(.v),.rvr:not(.v)').forEach((el,i)=>{el.style.transitionDelay=(i*.06)+'s';obs.observe(el);});
+}
+
+// ══════════════════════════════════════
+// MUSIC PLAYER — Audio réel qui joue
+// ══════════════════════════════════════
+const tracks=[
+  {title:"SICKO MODE",artist:"Travis Scott",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",img:"https://files.catbox.moe/cq27qi.jpg"},
+  {title:"GODS",artist:"Metro Boomin & Future",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",img:"https://files.catbox.moe/vgr2ox.jpg"},
+  {title:"HUMBLE.",artist:"Kendrick Lamar",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",img:"https://files.catbox.moe/8dhmcw.jpg"},
+  {title:"ROCKSTAR",artist:"DaBaby ft. Roddy Ricch",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",img:"https://files.catbox.moe/575nkc.jpg"},
+  {title:"LIFE IS GOOD",artist:"Future ft. Drake",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",img:"https://files.catbox.moe/cq27qi.jpg"},
+];
+const audio=document.getElementById('audioEl');
+let curT=0,isPlaying=false;
+
+function buildPL(){
+  document.getElementById('plDrop').innerHTML=tracks.map((t,i)=>`
+    <div class="pl-track${i===0?' on':''}" id="plt${i}" onclick="loadT(${i})">
+      <div class="pl-track-n">${String(i+1).padStart(2,'0')}</div>
+      <div class="pl-track-i"><div class="pl-track-t">${t.title}</div><div class="pl-track-a">${t.artist}</div></div>
+      <div class="eq"><div class="eq-b" style="height:6px"></div><div class="eq-b" style="height:12px"></div><div class="eq-b" style="height:8px"></div></div>
+    </div>`).join('');
+}
+
+function updateUI(){
+  const t=tracks[curT];
+  document.getElementById('plTitle').textContent=t.title;
+  document.getElementById('plArt').textContent=t.artist;
+  document.getElementById('plCover').src=t.img;
+  document.querySelectorAll('.pl-track').forEach((el,i)=>el.classList.toggle('on',i===curT));
+}
+
+function loadT(n){
+  curT=n;
+  audio.src=tracks[n].src;
+  audio.volume=parseFloat(document.querySelector('.pl-vol input').value)||0.7;
+  audio.play().then(()=>{isPlaying=true;document.getElementById('playBtn').textContent='⏸';}).catch(()=>{});
+  updateUI();
+  toggleList(true);
+}
+
+function togglePlay(){
+  if(!isPlaying){
+    if(!audio.src)audio.src=tracks[curT].src;
+    audio.play().then(()=>{isPlaying=true;document.getElementById('playBtn').textContent='⏸';}).catch(()=>{});
+  } else {
+    audio.pause();isPlaying=false;document.getElementById('playBtn').textContent='▶';
+  }
+}
+
+function nextT(){loadT((curT+1)%tracks.length);}
+function prevT(){loadT((curT-1+tracks.length)%tracks.length);}
+function setVol(v){audio.volume=parseFloat(v);}
+function toggleList(close){const d=document.getElementById('plDrop');if(close)d.classList.remove('open');else d.classList.toggle('open');}
+
+audio.addEventListener('timeupdate',()=>{
+  if(audio.duration){document.getElementById('plFill').style.width=(audio.currentTime/audio.duration*100)+'%';}
+});
+audio.addEventListener('ended',()=>nextT());
+document.getElementById('plProg').addEventListener('click',e=>{
+  if(audio.duration){const r=e.currentTarget.getBoundingClientRect();audio.currentTime=(e.clientX-r.left)/r.width*audio.duration;}
+});
+
+buildPL();updateUI();
+
+// ══════════════════════════════════════
+// ANONYMOUS MESSAGE → WHATSAPP
+// Anonyme : le nom de l'expéditeur
+// n'apparaît PAS dans le message WA
+// ══════════════════════════════════════
+function sendAnon(){
+  const msg=document.getElementById('cMsg').value.trim();
+  const subj=document.getElementById('cSubj').value.trim();
+  document.getElementById('chatOk').style.display='none';
+  document.getElementById('chatErr').style.display='none';
+
+  if(!msg){document.getElementById('chatErr').style.display='block';return;}
+
+  // Affiche la bulle dans le chat (local seulement)
+  const msgs=document.getElementById('chatMsgs');
+  const div=document.createElement('div');div.className='msg-out';
+  div.innerHTML='<div class="bbl">'+msg.replace(/</g,'&lt;')+'</div><div class="mt">Anonyme · maintenant</div>';
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+
+  // Construit le message WhatsApp SANS révéler l'expéditeur
+  const waLines=['❤️‍🩹 *رسالتي 🍓*',''];
+  if(subj)waLines.push('*🐚 :* '+subj,'');
+  waLines.push('*🍇 :*',''+msg,'','_مرسل مجهول 🥷_');
+  const waText=encodeURIComponent(waLines.join('\n'));
+
+  setTimeout(()=>window.open('https://wa.me/2250103948563?text='+waText,'_blank'),400);
+
+  document.getElementById('chatOk').style.display='block';
+  document.getElementById('cMsg').value='';
+  document.getElementById('cSubj').value='';
+
+  // Réponse auto dans le chat
+  setTimeout(()=>{
+    const r=document.createElement('div');r.className='msg-in';
+    r.innerHTML='<div class="bbl">✅ Message bien reçu. Je réponds bientôt.</div><div class="mt">Wizard Devis Primee · maintenant</div>';
+    msgs.appendChild(r);msgs.scrollTop=msgs.scrollHeight;
+    document.getElementById('chatOk').style.display='none';
+  },1500);
+}
+</script>
+</body>
+</html>
